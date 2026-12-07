@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RBCs • Assignment Visualizer • Lec 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0a0b;
+      --card:#141214;
+      --card-2:#1b181b;
+      --ink:#f5f2f3;
+      --muted:#ada1a5;
+      --border:#2c2427;
+      --primary:#cf092b;
+      --primary-2:#96061f;
+      --primary-light:#ff6b84;
+      --accent:rgba(207, 9, 43, .13);
+      --green:#10291f;
+      --green-border:#1f7a53;
+      --green-text:#74f0a7;
+      --amber:#2c210e;
+      --amber-border:#f59e0b;
+      --blue:#142232;
+      --blue-border:#60a5fa;
+      --purple:#27192f;
+      --purple-border:#c084fc;
+      --danger:#301317;
+      --danger-border:#fb7185;
+      --line:#262226;
+      --shadow:0 20px 48px rgba(0, 0, 0, .55);
+      --radius:24px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{
+      font-family:"Cairo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(207,9,43,.16) 0, transparent 34%),
+        radial-gradient(circle at 88% 16%, rgba(207,9,43,.11) 0, transparent 28%),
+        radial-gradient(circle at 18% 86%, rgba(150,6,31,.12) 0, transparent 36%),
+        var(--bg);
+      color:var(--ink);
+      min-height:100vh;
+    }
+    .shell{max-width:1280px;margin:auto;padding:24px 16px 38px}
+    .hero{
+      background:linear-gradient(135deg, #161113 0%, #3a0812 52%, #cf092b 100%);
+      color:#fff;border-radius:30px;padding:22px 26px;position:relative;overflow:hidden;
+      border:1px solid rgba(207,9,43,.38);box-shadow:0 22px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
+      margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+    }
+    .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.05)}
+    .hero::before{width:220px;height:220px;left:-70px;top:-80px;box-shadow:0 0 0 26px rgba(255,255,255,.03), 0 0 0 54px rgba(255,255,255,.02)}
+    .hero::after{width:170px;height:170px;right:-40px;bottom:-60px;box-shadow:0 0 0 20px rgba(255,255,255,.03), 0 0 0 42px rgba(255,255,255,.02)}
+    .brand{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+    .logo-badge{width:84px;height:84px;border-radius:24px;background:#fff;display:grid;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.35);overflow:hidden}
+    .logo-inner{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#cf092b,#750517);display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;letter-spacing:.5px}
+    .hero-eyebrow{display:inline-block;background:rgba(207,9,43,.28);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.2);color:#ffe6ea}
+    .hero h1{margin:8px 0 4px;font-size:clamp(26px,4vw,40px);line-height:1.2}
+    .hero p{margin:0;color:rgba(255,240,242,.88);font-size:clamp(14px,2vw,16px);font-weight:600;max-width:780px}
+    .hero-side{position:relative;z-index:1;display:grid;gap:10px}
+    .hero-chip{padding:10px 14px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);border-radius:16px;font-weight:800;font-size:13px;backdrop-filter:blur(4px)}
+
+    .grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,0.9fr);gap:20px}
+    .panel{background:var(--card);border:1px solid var(--border);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+    .panel-head{padding:20px 22px 16px;background:linear-gradient(180deg, #1b1618 0%, #141214 100%);border-bottom:1px solid var(--border);border-top:4px solid var(--primary)}
+    .eyebrow{font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--primary-light);text-transform:uppercase}
+    .panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px}
+    .panel-title h2{margin:0;font-size:clamp(19px,3vw,24px);line-height:1.25}
+    .pill{background:rgba(207,9,43,.18);border:1px solid rgba(207,9,43,.4);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#ff8095}
+    .stage{padding:18px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+    .stat{border:1px solid var(--border);border-radius:16px;padding:12px;background:var(--card-2)}
+    .stat small{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700}
+    .stat strong{display:block;font-size:18px;line-height:1.1;color:var(--ink)}
+    .progress-wrap{margin:8px 0 16px}
+    .progress-label{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:8px}
+    progress{width:100%;height:10px;border:none;border-radius:999px;overflow:hidden;background:#261f22}
+    progress::-webkit-progress-bar{background:#261f22;border-radius:999px}
+    progress::-webkit-progress-value{background:linear-gradient(90deg,var(--primary-2),var(--primary),var(--primary-light));border-radius:999px}
+    progress::-moz-progress-bar{background:linear-gradient(90deg,var(--primary-2),var(--primary),var(--primary-light));border-radius:999px}
+
+    .table-wrap{overflow:auto;border-radius:20px;border:1px solid var(--border);background:#0f0d0f;padding:10px}
+    table.matrix{width:100%;min-width:560px;border-collapse:separate;border-spacing:6px;text-align:center;direction:ltr;table-layout:fixed}
+    table.matrix th{font-size:13px;color:var(--muted);font-weight:800;height:54px}
+    table.matrix td{height:84px;background:var(--card-2);border-radius:16px;position:relative;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);font-weight:800;font-size:28px}
+    .cell-value{position:relative;z-index:6;text-shadow:0 1px 4px #000,0 0 5px #000}
+    td.crossed::after{z-index:7}
+    .cell-note{position:absolute;right:8px;top:7px;font-size:11px;color:#9f9599;font-weight:700;direction:rtl;z-index:2;background:rgba(0,0,0,.12);padding:2px 6px;border-radius:999px}
+    .tag-under{display:block;font-size:11px;font-weight:700;color:#b6aab0;margin-top:5px}
+    td.assigned{background:linear-gradient(180deg,#122d22,#0d2119);border-color:var(--green-border);color:var(--green-text)}
+    td.crossed{background:linear-gradient(180deg,#33191f,#241217);border-color:var(--danger-border);color:#ffd1da}
+    td.crossed::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:#ff6b84;opacity:.85}
+    td.marked-row, td.marked-col{background:linear-gradient(180deg,#142232,#101b28);border-color:var(--blue-border)}
+    td.covered-once{background:linear-gradient(180deg,#201a24,#18131b);border-color:#7c3aed}
+    td.intersection{background:linear-gradient(180deg,#27192f,#1e1325);border-color:var(--purple-border);box-shadow:0 0 0 4px rgba(192,132,252,.12)}
+    td.uncovered{background:linear-gradient(180deg,#2c210e,#241a0b);border-color:var(--amber-border)}
+    td.min-uncovered{background:linear-gradient(180deg,#53370c,#342208);border-color:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.16)}
+    td.row-min, td.col-min{box-shadow:inset 0 0 0 2px rgba(255,255,255,.1), 0 0 0 3px rgba(255,255,255,.04)}
+    td.row-min::before, td.col-min::before{content:"★";position:absolute;left:8px;top:6px;font-size:12px;color:#fbbf24}
+    .line-row{outline:none}
+    td.line-row::before{content:"";position:absolute;left:-5px;right:-5px;top:50%;height:3px;background:#60a5fa;z-index:5;pointer-events:none;box-shadow:0 0 5px #60a5fa}
+    td.line-col{overflow:visible;}
+    table.matrix td.uncovered{background:#69470f;border-color:#f59e0b;color:#fff4cc}
+    table.matrix td.intersection{background:#57316f;border-color:#c084fc;color:#f9eaff}
+    table.matrix td.min-uncovered{background:#69470f;border:3px solid #fde047;box-shadow:0 0 0 2px #fde047;color:#fff4cc}
+    table.matrix td.covered-once{background:#24212b;border-color:#62576c}
+
+    td.line-col .cover-vertical{position:absolute;top:-5px;bottom:-5px;left:50%;width:3px;transform:translateX(-50%);background:#60a5fa;z-index:5;pointer-events:none;box-shadow:0 0 5px #60a5fa;}
+
+    .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .tag{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;background:var(--card-2);border:1px solid var(--border);border-radius:999px;font-size:12px;color:var(--muted);font-weight:700}
+    .dot{width:14px;height:14px;border-radius:5px;border:1px solid rgba(255,255,255,.18)}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    button{appearance:none;border:none;border-radius:14px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease}
+    button:hover:not(:disabled){transform:translateY(-1px)}
+    button:disabled{opacity:.38;cursor:default;transform:none}
+    .btn-primary{background:linear-gradient(135deg,var(--primary-2),var(--primary));color:#fff;box-shadow:0 8px 22px rgba(207,9,43,.35);flex:1 1 180px}
+    .btn-soft{background:var(--card-2);border:1px solid var(--border);color:var(--ink);flex:1 1 120px}
+    .btn-soft:hover:not(:disabled){border-color:var(--primary);color:#ff758c}
+
+    .explain{margin-top:14px;padding:14px 16px;border:1px solid rgba(207,9,43,.28);border-right:4px solid var(--primary);border-radius:14px;background:rgba(207,9,43,.09);line-height:1.9;min-height:128px;color:#f1eaec}
+    .explain b{display:block;color:#ff6b84;font-size:12px;margin-bottom:5px}
+    .formula{display:block;direction:ltr;text-align:right;font-family:Arial,sans-serif;font-weight:700;color:#ffb3c0;margin-top:6px}
+
+    .side-card{padding:18px}
+    .checklist{display:grid;gap:10px}
+    .bullet{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--card-2);border:1px solid var(--border)}
+    .bullet i{width:20px;height:20px;border-radius:8px;background:rgba(207,9,43,.15);border:1px solid rgba(207,9,43,.35);display:grid;place-items:center;color:#ff718b;font-style:normal;font-weight:800;flex-shrink:0}
+    .bullet div{font-size:13px;line-height:1.8;color:#efe7ea}
+    .bullet strong{display:block;color:#fff;margin-bottom:2px}
+    .summary{margin-top:14px;padding:16px;border-radius:16px;background:linear-gradient(180deg,#171417,#120f12);border:1px solid var(--border)}
+    .summary h3{margin:0 0 12px;font-size:18px}
+    .summary p{margin:0 0 12px;color:#eae3e6;line-height:1.9;font-size:14px}
+    .final-box{margin-top:12px;padding:14px;border-radius:16px;background:rgba(31,122,83,.12);border:1px solid rgba(31,122,83,.35)}
+    .final-box .big{font-size:24px;font-weight:800;color:var(--green-text)}
+    .footer{margin-top:24px;padding:16px 20px;border-radius:20px;background:var(--card);border:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.9}
+    .footer strong{color:#fff}
+
+    @media (max-width: 960px){
+      .grid{grid-template-columns:1fr}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+  .mark-check{display:inline-block;color:#74f0a7;font-size:22px;font-weight:800;line-height:1;margin:0 4px;vertical-align:middle} @media(max-width:640px){table.matrix{min-width:0} table.matrix td{height:65px;font-size:22px}.cell-note{font-size:8px;padding:1px;right:1px;top:2px}.stage{padding:10px}.table-wrap{padding:4px}}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div class="brand">
+        <div class="logo-badge"><div class="logo-inner">RBCs</div></div>
+        <div>
+          <span class="hero-eyebrow">Operations Research • Lecture 8</span>
+          <h1>Assignment Visualizer</h1>
+          <p>شرح تفاعلي للمثال الثاني الطويل في الطريقة الهنغارية — تخفيض المصفوفة، اختيار الأصفار، التأشير، التغطية، تطوير المصفوفة، ثم الوصول إلى الإسناد الأمثل خطوة بخطوة.</p>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="hero-chip">محاضرة 8 • مسائل الإسناد</div>
+        <div class="hero-chip">RBCs Style • Visual Learning Aid</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <div class="panel-head">
+          <div class="eyebrow">Interactive Walkthrough</div>
+          <div class="panel-title">
+            <h2>المثال الثاني — Hungarian Method</h2>
+            <span class="pill" id="step-pill">الخطوة 1</span>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stats">
+            <div class="stat"><small>المرحلة</small><strong id="phase">—</strong></div>
+            <div class="stat"><small>الإسنادات الحالية</small><strong id="assignments">0 / 4</strong></div>
+            <div class="stat"><small>عدد الخطوط</small><strong id="lines">0</strong></div>
+            <div class="stat"><small>أصغر عنصر غير مغطى</small><strong id="minval">—</strong></div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>التقدم</span>
+              <span id="progress-label"></span>
+            </div>
+            <progress id="progress" max="1" value="0"></progress>
+          </div>
+
+          <div class="table-wrap">
+            <table class="matrix" id="matrix"></table>
+          </div>
+
+          <div class="legend">
+            <span class="tag"><i class="dot" style="background:var(--green);border-color:var(--green-border)"></i>صفر مختار (إسناد)</span>
+            <span class="tag"><i class="dot" style="background:var(--danger);border-color:var(--danger-border)"></i>صفر مشطوب</span>
+            <span class="tag"><i class="dot" style="background:var(--blue);border-color:var(--blue-border)"></i>مؤشر / ضمن خطوة التأشير</span>
+            <span class="tag"><i class="dot" style="background:#57316f;border-color:#c084fc"></i>تقاطع خطين</span>
+            <span class="tag"><i class="dot" style="background:#69470f;border-color:#f59e0b"></i>عنصر غير مغطى</span>
+          </div>
+
+          <div class="explain" id="explain"></div>
+
+          <div class="controls">
+            <button class="btn-primary" id="next">الخطوة التالية</button>
+            <button class="btn-soft" id="prev">السابق</button>
+            <button class="btn-soft" id="reset">إعادة</button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="panel">
+        <div class="panel-head">
+          <div class="eyebrow">How to Read</div>
+          <div class="panel-title">
+            <h2>مفاتيح الفهم السريع</h2>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="checklist">
+            <div class="bullet"><i>1</i><div><strong>لا نحفظ الخطوات ككلمات فقط.</strong> نتابع ماذا يحدث داخل المصفوفة: أين ظهر الصفر؟ من الذي شُطب؟ ومن بقي بلا خيار؟</div></div>
+            <div class="bullet"><i>2</i><div><strong>عند اختيار الأصفار:</strong> نعطي أولوية للصف أو العمود الذي يملك صفراً واحداً متاحاً.</div></div>
+            <div class="bullet"><i>3</i><div><strong>في التأشير:</strong> نبدأ بالصفوف غير المسندة، ثم الأعمدة التي تحتوي صفراً مشطوباً ضمن صف مؤشر، ثم الصفوف التي تحوي صفراً مختاراً ضمن عمود مؤشر.</div></div>
+            <div class="bullet"><i>4</i><div><strong>في التطوير:</strong> نطرح أصغر عنصر غير مغطى من جميع العناصر غير المغطاة، ونضيفه فقط عند تقاطعات الخطوط.</div></div>
+          </div>
+
+          <div class="summary">
+            <h3>الجدول الأصلي</h3>
+            <p>المصفوفة الأصلية للمثال:</p>
+            <div class="table-wrap">
+              <table class="matrix" id="original-mini"></table>
+            </div>
+            <div class="final-box">
+              <div>النتيجة النهائية المتوقعة</div>
+              <div class="big">Z = 23</div>
+              <div>الإسناد الأمثل: 1→1 ، 2→2 ، 3→3 ، 4→4</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    
+  </div>
+
+  <script>
+    const rowLabels = ['1','2','3','4'];
+    const colLabels = ['1','2','3','4'];
+    const original = [
+      [5,7,11,6],
+      [8,5,9,6],
+      [4,7,10,7],
+      [10,4,8,3]
+    ];
+
+    const steps = [
+      {
+        phase:'الجدول الأصلي',
+        title:'نبدأ من مصفوفة التكاليف الأصلية',
+        matrix: original,
+        notes:{},
+        assignments:0, lines:0, min:'—',
+        explain:'<b>الفكرة</b> هذه هي مصفوفة التكاليف الأصلية للمثال الثاني. هدفنا أن نحولها تدريجياً إلى مصفوفة فيها أصفار كافية لنستخرج منها الإسناد الأمثل.'
+      },
+      {
+        phase:'تخفيض الصفوف',
+        title:'نحدد أصغر عنصر في كل صف',
+        matrix: original,
+        rowMinima:[0,1,2,3],
+        notes:{'0-0':'أصغر صف 1 = 5','1-1':'أصغر صف 2 = 5','2-0':'أصغر صف 3 = 4','3-3':'أصغر صف 4 = 3'},
+        assignments:0, lines:0, min:'—',
+        explain:'<b>الخطوة 1</b> نبحث عن أصغر عنصر في كل صف ثم نطرحه من جميع عناصر الصف نفسه. هذا يضمن وجود صفر واحد على الأقل في كل صف.'
+      },
+      {
+        phase:'بعد تخفيض الصفوف',
+        title:'المصفوفة بعد طرح أصغر عنصر من كل صف',
+        matrix:[
+          [0,2,6,1],
+          [3,0,4,1],
+          [0,3,6,3],
+          [7,1,5,0]
+        ],
+        assignments:0, lines:0, min:'—',
+        explain:'<b>النتيجة</b> حصلنا الآن على أصفار في كل صف. لكن ما زلنا نكمل التخفيض على الأعمدة أيضاً.'
+      },
+      {
+        phase:'تخفيض الأعمدة',
+        title:'ننظر إلى الأعمدة ونحدد العمود الذي يحتاج تخفيضاً',
+        matrix:[
+          [0,2,6,1],
+          [3,0,4,1],
+          [0,3,6,3],
+          [7,1,5,0]
+        ],
+        colMinima:[2],
+        notes:{'1-2':'أصغر العمود 3 = 4'},
+        assignments:0, lines:0, min:'—',
+        explain:'<b>الخطوة 2</b> جميع الأعمدة فيها صفر ما عدا العمود الثالث. أصغر عنصر فيه هو 4، لذا نطرحه من عناصر العمود الثالث فقط.'
+      },
+      {
+        phase:'بعد التخفيض الكامل',
+        title:'المصفوفة بعد تخفيض الصفوف والأعمدة',
+        matrix:[
+          [0,2,2,1],
+          [3,0,0,1],
+          [0,3,2,3],
+          [7,1,1,0]
+        ],
+        assignments:0, lines:0, min:'—',
+        explain:'<b>النتيجة</b> هذه هي المصفوفة التي سنبدأ منها محاولة اختيار الأصفار المستقلة.'
+      },
+      {"phase": "محاولة الإسناد الأولى", "title": "اختيار (1,1)", "matrix": [[0, 2, 2, 1], [3, 0, 0, 1], [0, 3, 2, 3], [7, 1, 1, 0]], "assigned": [[0, 0]], "crossed": [[2, 0]], "assignments": 1, "lines": 0, "min": "—", "explain": "<b>فحص الصفوف</b> الصف الأول يحتوي صفراً وحيداً. نختاره ونشطب الصفر (3,1) في عموده."},
+      {"phase": "محاولة الإسناد الأولى", "title": "اختيار (4,4)", "matrix": [[0, 2, 2, 1], [3, 0, 0, 1], [0, 3, 2, 3], [7, 1, 1, 0]], "assigned": [[0, 0], [3, 3]], "crossed": [[2, 0]], "assignments": 2, "lines": 0, "min": "—", "explain": "<b>فحص الصفوف</b> نتجاوز الصف الثاني لأن فيه صفرين متاحين، والثالث لأن صفره مشطوب. الصف الرابع فيه صفر وحيد فنختاره."},
+      {"phase": "محاولة الإسناد الأولى", "title": "اختيار (2,2)", "matrix": [[0, 2, 2, 1], [3, 0, 0, 1], [0, 3, 2, 3], [7, 1, 1, 0]], "assigned": [[0, 0], [3, 3], [1, 1]], "crossed": [[2, 0], [1, 2]], "assignments": 3, "lines": 0, "min": "—", "explain": "<b>فحص الأعمدة</b> العمود الثاني يحتوي صفراً وحيداً متاحاً. نختاره ونشطب (2,3) في صفه. بقي الصف الثالث دون إسناد؛ لدينا 3 إسنادات فقط."},
+      {
+        phase:'بداية التأشير',
+        title:'نؤشر الصف غير المسند',
+        matrix:[
+          [0,2,2,1],
+          [3,0,0,1],
+          [0,3,2,3],
+          [7,1,1,0]
+        ],
+        assigned:[[0,0],[1,1],[3,3]],
+        crossed:[[2,0],[1,2]],
+        markedRows:[2],
+        assignments:3, lines:0, min:'—',
+        explain:'<b>التأشير — الخطوة 1</b> نبدأ من كل صف لا يحتوي على إسناد. هنا الصف الثالث غير مسند، لذا نؤشره.'
+      },
+      {
+        phase:'التأشير',
+        title:'نؤشر العمود الذي يحوي صفراً مشطوباً داخل الصف المؤشر',
+        matrix:[
+          [0,2,2,1],
+          [3,0,0,1],
+          [0,3,2,3],
+          [7,1,1,0]
+        ],
+        assigned:[[0,0],[1,1],[3,3]],
+        crossed:[[2,0],[1,2]],
+        markedRows:[2], markedCols:[0],
+        assignments:3, lines:0, min:'—',
+        explain:'<b>التأشير — الخطوة 2</b> داخل الصف الثالث المؤشر يوجد صفر مشطوب في العمود الأول، لذلك نؤشر العمود الأول.'
+      },
+      {
+        phase:'التأشير',
+        title:'نؤشر الصف الذي يحوي صفراً مختاراً داخل العمود المؤشر',
+        matrix:[
+          [0,2,2,1],
+          [3,0,0,1],
+          [0,3,2,3],
+          [7,1,1,0]
+        ],
+        assigned:[[0,0],[1,1],[3,3]],
+        crossed:[[2,0],[1,2]],
+        markedRows:[0,2], markedCols:[0],
+        assignments:3, lines:0, min:'—',
+        explain:'<b>التأشير — الخطوة 3</b> بما أن العمود الأول مؤشر، ننظر هل يحوي صفراً مختاراً؟ نعم، في الخلية (1,1). لذلك نؤشر الصف الأول. بعدها لا تظهر إشارات جديدة، فنقف هنا.'
+      },
+      {
+        phase:'التغطية',
+        title:'نرسم الخطوط على الصفوف غير المؤشرة والأعمدة المؤشرة',
+        matrix:[
+          [0,2,2,1],
+          [3,0,0,1],
+          [0,3,2,3],
+          [7,1,1,0]
+        ],
+        assigned:[[0,0],[1,1],[3,3]],
+        crossed:[[2,0],[1,2]],
+        markedRows:[0,2], markedCols:[0], lineRows:[1,3], lineCols:[0],
+        assignments:3, lines:3, min:'1',
+        explain:'<b>التغطية</b> الصفوف غير المؤشرة هي 2 و4، والعمود المؤشر هو 1. نرسم الخطوط عليها، فيصبح عدد الخطوط 3 وهو أقل من n=4، إذن لم نصل للحل الأمثل بعد.'
+      },
+      {
+        phase:'التطوير الأول',
+        title:'نحدد أصغر عنصر غير مغطى',
+        matrix:[
+          [0,2,2,1],
+          [3,0,0,1],
+          [0,3,2,3],
+          [7,1,1,0]
+        ],
+        assigned:[[0,0],[1,1],[3,3]],
+        crossed:[[2,0],[1,2]],
+        markedRows:[0,2], markedCols:[0], lineRows:[1,3], lineCols:[0],
+        uncovered:[[0,1],[0,2],[0,3],[2,1],[2,2],[2,3]],
+        minUncovered:[[0,3]],
+        intersections:[[1,0],[3,0]],
+        assignments:3, lines:3, min:'1',
+        explain:'<b>التطوير</b> ننظر فقط إلى العناصر غير المغطاة. أصغر عنصر غير مغطى هو 1. سنطرحه من جميع العناصر غير المغطاة، ونضيفه فقط إلى عناصر تقاطع الخطوط.'
+      },
+      {
+        phase:'بعد التطوير الأول',
+        title:'المصفوفة الجديدة بعد التطوير',
+        matrix:[
+          [0,1,1,0],
+          [4,0,0,1],
+          [0,2,1,2],
+          [8,1,1,0]
+        ],
+        assignments:0, lines:0, min:'—',
+        explain:'<b>النتيجة</b> هكذا ظهرت أصفار جديدة. الآن نلغي إشاراتنا السابقة، ونحاول الإسناد من جديد من البداية.'
+      },
+      {"phase": "محاولة الإسناد الثانية", "title": "اختيار (3,1)", "matrix": [[0, 1, 1, 0], [4, 0, 0, 1], [0, 2, 1, 2], [8, 1, 1, 0]], "assigned": [[2, 0]], "crossed": [[0, 0]], "assignments": 1, "lines": 0, "min": "—", "explain": "<b>فحص الصفوف</b> الصفان الأول والثاني يحتوي كل منهما صفرين، فننتقل إلى الصف الثالث الذي يحتوي صفراً وحيداً. نختاره ونشطب (1,1)."},
+      {"phase": "محاولة الإسناد الثانية", "title": "اختيار (4,4)", "matrix": [[0, 1, 1, 0], [4, 0, 0, 1], [0, 2, 1, 2], [8, 1, 1, 0]], "assigned": [[2, 0], [3, 3]], "crossed": [[0, 0], [0, 3]], "assignments": 2, "lines": 0, "min": "—", "explain": "<b>فحص الصفوف</b> الصف الرابع يحتوي صفراً وحيداً. نختاره ونشطب (1,4) في عموده."},
+      {"phase": "محاولة الإسناد الثانية", "title": "اختيار (2,2)", "matrix": [[0, 1, 1, 0], [4, 0, 0, 1], [0, 2, 1, 2], [8, 1, 1, 0]], "assigned": [[2, 0], [3, 3], [1, 1]], "crossed": [[0, 0], [0, 3], [1, 2]], "assignments": 3, "lines": 0, "min": "—", "explain": "<b>فحص الأعمدة</b> العمود الثاني فيه صفر وحيد متاح. نختاره ونشطب (2,3). بقي الصف الأول دون إسناد؛ نعيد التأشير."},
+      {
+        phase:'التأشير الثاني',
+        title:'نؤشر الصف الأول لأنه غير مسند',
+        matrix:[
+          [0,1,1,0],
+          [4,0,0,1],
+          [0,2,1,2],
+          [8,1,1,0]
+        ],
+        assigned:[[2,0],[1,1],[3,3]],
+        crossed:[[0,0],[1,2],[0,3]],
+        markedRows:[0],
+        assignments:3, lines:0, min:'—',
+        explain:'<b>التأشير — البداية</b> الصف الأول الآن غير مسند، لذا نؤشره.'
+      },
+      {
+        phase:'التأشير الثاني',
+        title:'نؤشر العمودين 1 و4 لوجود صفرين مشطوبين في الصف الأول',
+        matrix:[
+          [0,1,1,0],
+          [4,0,0,1],
+          [0,2,1,2],
+          [8,1,1,0]
+        ],
+        assigned:[[2,0],[1,1],[3,3]],
+        crossed:[[0,0],[1,2],[0,3]],
+        markedRows:[0], markedCols:[0,3],
+        assignments:3, lines:0, min:'—',
+        explain:'<b>التأشير — الأعمدة</b> داخل الصف الأول المؤشر يوجد صفران مشطوبان في العمودين 1 و4، لذلك نؤشر هذين العمودين.'
+      },
+      {
+        phase:'التأشير الثاني',
+        title:'نؤشر الصفين 3 و4 لوجود صفرين مختارين في العمودين المؤشرين',
+        matrix:[
+          [0,1,1,0],
+          [4,0,0,1],
+          [0,2,1,2],
+          [8,1,1,0]
+        ],
+        assigned:[[2,0],[1,1],[3,3]],
+        crossed:[[0,0],[1,2],[0,3]],
+        markedRows:[0,2,3], markedCols:[0,3],
+        assignments:3, lines:0, min:'—',
+        explain:'<b>التأشير — الصفوف</b> في العمود 1 يوجد صفر مختار في الصف 3، وفي العمود 4 يوجد صفر مختار في الصف 4، لذلك نؤشر الصفين 3 و4. وهنا ينتهي التأشير.'
+      },
+      {
+        phase:'التغطية الثانية',
+        title:'نرسم الخطوط على الصف غير المؤشر والعمودين المؤشرين',
+        matrix:[
+          [0,1,1,0],
+          [4,0,0,1],
+          [0,2,1,2],
+          [8,1,1,0]
+        ],
+        assigned:[[2,0],[1,1],[3,3]],
+        crossed:[[0,0],[1,2],[0,3]],
+        markedRows:[0,2,3], markedCols:[0,3], lineRows:[1], lineCols:[0,3],
+        assignments:3, lines:3, min:'1',
+        explain:'<b>التغطية</b> الصف غير المؤشر الوحيد هو الصف 2، والأعمدة المؤشرة هي 1 و4. نرسم 3 خطوط فقط، لذلك نحتاج إلى تطوير ثانٍ.'
+      },
+      {
+        phase:'التطوير الثاني',
+        title:'نحدد أصغر عنصر غير مغطى مرة ثانية',
+        matrix:[
+          [0,1,1,0],
+          [4,0,0,1],
+          [0,2,1,2],
+          [8,1,1,0]
+        ],
+        assigned:[[2,0],[1,1],[3,3]],
+        crossed:[[0,0],[1,2],[0,3]],
+        markedRows:[0,2,3], markedCols:[0,3], lineRows:[1], lineCols:[0,3],
+        uncovered:[[0,1],[0,2],[2,1],[2,2],[3,1],[3,2]],
+        minUncovered:[[0,1],[0,2],[2,2],[3,1],[3,2]],
+        intersections:[[1,0],[1,3]],
+        assignments:3, lines:3, min:'1',
+        explain:'<b>التطوير الثاني</b> أصغر عنصر غير مغطى ما زال يساوي 1. نطرحه من العناصر غير المغطاة، ونضيفه إلى تقاطع الخطوط فقط.'
+      },
+      {
+        phase:'بعد التطوير الثاني',
+        title:'المصفوفة النهائية التي تسمح بإسناد كامل',
+        matrix:[
+          [0,0,0,0],
+          [5,0,0,2],
+          [0,1,0,2],
+          [8,0,0,0]
+        ],
+        assignments:0, lines:0, min:'—',
+        explain:'<b>النتيجة</b> ظهرت الآن أصفار كافية تسمح بإيجاد 4 أصفار مستقلة، أي إسناد كامل.'
+      },
+      {"phase": "الإسناد الأمثل", "title": "لا يوجد صفر وحيد متاح", "matrix": [[0, 0, 0, 0], [5, 0, 0, 2], [0, 1, 0, 2], [8, 0, 0, 0]], "assigned": [], "crossed": [], "assignments": 0, "lines": 0, "min": "—", "explain": "<b>حالة التعادل</b> لا يوجد صف أو عمود يحتوي صفراً وحيداً. نختار أحد الأصفار، مع مراعاة إمكانية إكمال الإسناد. هنا نختار من الصف الثاني لأنه يحوي صفرين فقط."},
+      {"phase": "الإسناد الأمثل", "title": "اختيار (2,2)", "matrix": [[0, 0, 0, 0], [5, 0, 0, 2], [0, 1, 0, 2], [8, 0, 0, 0]], "assigned": [[1, 1]], "crossed": [[0, 1], [1, 2], [3, 1]], "assignments": 1, "lines": 0, "min": "—", "explain": "<b>اختيار عند التعادل</b> نختار الصفر (2,2)، ونشطب بقية الأصفار في صفه وعموده. نعيد فحص الأصفار المتاحة."},
+      {"phase": "الإسناد الأمثل", "title": "اختيار (3,3)", "matrix": [[0, 0, 0, 0], [5, 0, 0, 2], [0, 1, 0, 2], [8, 0, 0, 0]], "assigned": [[1, 1], [2, 2]], "crossed": [[0, 1], [1, 2], [3, 1], [2, 0], [0, 2], [3, 2]], "assignments": 2, "lines": 0, "min": "—", "explain": "<b>استمرار التعادل</b> لا يزال كل صف وعمود غير مسند يحتوي صفرين متاحين. نختار (3,3) ونشطب الأصفار المتعارضة معه."},
+      {"phase": "الإسناد الأمثل", "title": "اختيار (4,4)", "matrix": [[0, 0, 0, 0], [5, 0, 0, 2], [0, 1, 0, 2], [8, 0, 0, 0]], "assigned": [[1, 1], [2, 2], [3, 3]], "crossed": [[0, 1], [1, 2], [3, 1], [2, 0], [0, 2], [3, 2], [0, 3]], "assignments": 3, "lines": 0, "min": "—", "explain": "<b>صفر وحيد</b> بقي في الصف الرابع صفر وحيد متاح، فنختاره ونشطب (1,4) في عموده."},
+      {"phase": "الإسناد الأمثل", "title": "اختيار (1,1)", "matrix": [[0, 0, 0, 0], [5, 0, 0, 2], [0, 1, 0, 2], [8, 0, 0, 0]], "assigned": [[1, 1], [2, 2], [3, 3], [0, 0]], "crossed": [[0, 1], [1, 2], [3, 1], [2, 0], [0, 2], [3, 2], [0, 3]], "assignments": 4, "lines": 0, "min": "—", "explain": "<b>الإسناد الكامل</b> بقي في الصف الأول صفر وحيد متاح. نختاره، فنحصل على أربعة أصفار مستقلة. إذا أدى اختيار عند التعادل إلى طريق مسدود، نراجع الاختيار قبل الانتقال للتغطية."},
+      {
+        phase:'حساب التكلفة',
+        title:'نعود إلى الجدول الأصلي لحساب Z',
+        matrix: original,
+        assigned:[[0,0],[1,1],[2,2],[3,3]],
+        notes:{'0-0':'5','1-1':'5','2-2':'10','3-3':'3'},
+        assignments:4, lines:0, min:'—',
+        explain:'<b>مهم جداً</b> نحسب التكلفة من الجدول الأصلي وليس من المصفوفات المخفضة.<span class="formula">Z = 5 + 5 + 10 + 3 = 23</span>'
+      }
+    ];
+
+    const state = {index:0};
+
+    function hasCoord(list, r, c){
+      return Array.isArray(list) && list.some(([rr,cc]) => rr===r && cc===c);
+    }
+
+    function renderOriginalMini(){
+      const tbl = document.getElementById('original-mini');
+      let html = '<tr><th></th>' + colLabels.map(c=>`<th>${c}</th>`).join('') + '</tr>';
+      original.forEach((row,r)=>{
+        html += `<tr><th>${rowLabels[r]}</th>` + row.map(v=>`<td>${v}</td>`).join('') + '</tr>';
+      });
+      tbl.innerHTML = html;
+    }
+
+    function render(){
+      const step = steps[state.index];
+      const tbl = document.getElementById('matrix');
+      let html = '<tr><th></th>' + colLabels.map((c,j)=>`<th>${c}${step.markedCols?.includes(j)?'<span class="mark-check">✓</span>':''}</th>`).join('') + '</tr>';
+      step.matrix.forEach((row,r)=>{
+        html += `<tr><th>${rowLabels[r]}${step.markedRows?.includes(r)?'<span class="mark-check">✓</span>':''}</th>`;
+        row.forEach((v,c)=>{
+          let cls = [];
+          if(hasCoord(step.assigned,r,c)) cls.push('assigned');
+          if(hasCoord(step.crossed,r,c)) cls.push('crossed');
+          if(hasCoord(step.intersections,r,c)) cls.push('intersection');
+          else if(hasCoord(step.uncovered,r,c)) cls.push('uncovered');
+          if(hasCoord(step.minUncovered,r,c)) cls.push('min-uncovered');
+          if(Array.isArray(step.lineRows) && step.lineRows.includes(r)) cls.push('line-row', 'covered-once');
+          if(Array.isArray(step.lineCols) && step.lineCols.includes(c)) cls.push('line-col', 'covered-once');
+          if(Array.isArray(step.lineRows) && step.lineRows.includes(r) && Array.isArray(step.lineCols) && step.lineCols.includes(c)) {
+            cls = cls.filter(x=>x!=='covered-once');
+            if(!cls.includes('intersection')) cls.push('intersection');
+          }
+          if((step.lineRows || step.lineCols) && !cls.includes('line-row') && !cls.includes('line-col') && !cls.includes('uncovered')) cls.push('uncovered');
+          if(Array.isArray(step.markedRows) && step.markedRows.includes(r) && !hasCoord(step.assigned,r,c) && !hasCoord(step.crossed,r,c)) cls.push('marked-row');
+          if(Array.isArray(step.markedCols) && step.markedCols.includes(c) && !hasCoord(step.assigned,r,c) && !hasCoord(step.crossed,r,c)) cls.push('marked-col');
+          if(Array.isArray(step.rowMinima) && original[r][c]===Math.min(...original[r])) cls.push('row-min');
+          if(Array.isArray(step.colMinima) && step.colMinima.includes(c)) {
+            const col = step.matrix.map(rr=>rr[c]);
+            if(v===Math.min(...col)) cls.push('col-min');
+          }
+          const noteKey = `${r}-${c}`;
+          const note = step.notes && step.notes[noteKey] ? `<span class="cell-note">${step.notes[noteKey]}</span>` : '';
+          html += `<td class="${cls.join(' ')}">${note}<span class="cell-value">${v}</span>${cls.includes('line-col')?'<span class="cover-vertical" aria-hidden="true"></span>':''}</td>`;
+        });
+        html += '</tr>';
+      });
+      tbl.innerHTML = html;
+
+      document.getElementById('step-pill').textContent = `الخطوة ${state.index+1} / ${steps.length}`;
+      document.getElementById('phase').textContent = step.phase;
+      document.getElementById('assignments').textContent = `${step.assignments} / 4`;
+      document.getElementById('lines').textContent = step.lines;
+      document.getElementById('minval').textContent = step.min;
+      document.getElementById('progress').max = steps.length;
+      document.getElementById('progress').value = state.index + 1;
+      document.getElementById('progress-label').textContent = `${state.index+1} / ${steps.length}`;
+      document.getElementById('explain').innerHTML = `<b>${step.title}</b>${step.explain}`;
+
+      document.getElementById('prev').disabled = state.index === 0;
+      document.getElementById('next').disabled = state.index === steps.length - 1;
+    }
+
+    document.getElementById('next').addEventListener('click', ()=>{ if(state.index < steps.length-1){ state.index++; render(); } });
+    document.getElementById('prev').addEventListener('click', ()=>{ if(state.index > 0){ state.index--; render(); } });
+    document.getElementById('reset').addEventListener('click', ()=>{ state.index = 0; render(); });
+
+    renderOriginalMini();
+    render();
+  </script>
+</body>
+</html>
